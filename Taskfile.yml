@@ -1,0 +1,44 @@
+version: '3'
+
+vars:
+  APP_NAME: '{{.APP_NAME | default "api-boilerplate"}}'
+  DATABASE_URL: '{{.DATABASE_URL | default "file:app.db?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)"}}'
+  MIGRATIONS_DIR: 'migrations/sqlite'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  run:
+    desc: Run the API locally
+    cmds:
+      - go run ./cmd/api
+
+  build:
+    desc: Build the API binary with embedded Go templates
+    cmds:
+      - mkdir -p bin
+      - CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/{{.APP_NAME}} ./cmd/api
+
+  test:
+    desc: Run tests
+    cmds:
+      - go test ./...
+
+  tidy:
+    desc: Format and tidy Go modules
+    cmds:
+      - gofmt -w $(find . -name '*.go')
+      - go mod tidy
+
+  migrate:up:
+    desc: Apply SQLite database migrations
+    cmds:
+      - goose -dir {{.MIGRATIONS_DIR}} sqlite3 "{{.DATABASE_URL}}" up
+
+  migrate:down:
+    desc: Roll back one SQLite migration
+    cmds:
+      - goose -dir {{.MIGRATIONS_DIR}} sqlite3 "{{.DATABASE_URL}}" down

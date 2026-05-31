@@ -1,0 +1,6 @@
+.git
+.pi
+bin
+.env
+frontend/**/node_modules
+node_modules

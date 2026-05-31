@@ -1,0 +1,70 @@
+{{define "home.gohtml"}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users · API Boilerplate</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #f6f7fb; color: #18202f; }
+    main { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem; }
+    .card { background: white; border: 1px solid #e4e7ef; border-radius: 16px; box-shadow: 0 8px 30px rgba(20, 30, 55, .08); padding: 1.5rem; margin-block: 1rem; }
+    h1 { margin-top: 0; font-size: clamp(2rem, 5vw, 3.5rem); }
+    form { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+    label { display: grid; gap: .35rem; font-weight: 600; }
+    input { padding: .7rem .8rem; border: 1px solid #cbd2e1; border-radius: 10px; font: inherit; }
+    button, .button { display: inline-block; padding: .75rem 1rem; border: 0; border-radius: 10px; background: #2563eb; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; border-bottom: 1px solid #e4e7ef; padding: .75rem .25rem; }
+    .muted { color: #62708a; }
+    .error { color: #b42318; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0f172a; color: #e5e7eb; }
+      .card { background: #111827; border-color: #263244; }
+      input { background: #0b1120; color: #e5e7eb; border-color: #334155; }
+      th, td { border-color: #263244; }
+      .muted { color: #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Go templates + SQLite</h1>
+    <p class="muted">This page is rendered by Go <code>html/template</code>; no React or Svelte build step is required.</p>
+
+    <section class="card">
+      <h2>Add a user</h2>
+      {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+      <form method="post" action="/users">
+        <label>Email
+          <input type="email" name="email" placeholder="ada@example.com" required>
+        </label>
+        <label>Name
+          <input type="text" name="name" placeholder="Ada Lovelace" required>
+        </label>
+        <button type="submit">Create user</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Users</h2>
+      {{if .Users}}
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Created</th></tr></thead>
+          <tbody>
+          {{range .Users}}
+            <tr><td>{{.Name}}</td><td>{{.Email}}</td><td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td></tr>
+          {{end}}
+          </tbody>
+        </table>
+      {{else}}
+        <p class="muted">No users yet.</p>
+      {{end}}
+    </section>
+
+    <p><a class="button" href="/api/users">View JSON API</a></p>
+  </main>
+</body>
+</html>
+{{end}}
